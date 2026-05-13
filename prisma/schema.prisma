@@ -1,0 +1,82 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+
+  url = env("DATABASE_URL")
+}
+
+model User {
+  id                    String    @id @default(cuid())
+
+  telegramId            String    @unique
+
+  name                  String?
+
+  username              String?
+
+  level                 String    @default("A1")
+
+  xp                    Int       @default(0)
+
+  streak                Int       @default(0)
+
+  currentSpeakingPhrase String?
+
+  totalMessages         Int       @default(0)
+  
+  englishLevel          String    @default("beginner")
+
+  fluencyScore          Int       @default(0)
+
+  currentExerciseAnswer String?
+
+  lastStudyDate         DateTime?
+
+  createdAt             DateTime  @default(now())
+
+  updatedAt             DateTime  @updatedAt
+
+  messages              Message[]
+  
+  memories              UserMemory[]
+
+}
+
+model Message {
+  id            String    @id @default(cuid())
+
+  userId        String
+
+  user          User      @relation(fields: [userId], references: [id])
+
+  content       String
+
+  corrected     String?
+
+  explanation   String?
+
+  errorType     String?
+
+  score         Int?
+
+  createdAt     DateTime  @default(now())
+}
+
+model UserMemory {
+  id          String   @id @default(cuid())
+
+  userId      String
+
+  user        User     @relation(fields: [userId], references: [id])
+
+  weakness    String
+
+  count       Int      @default(1)
+
+  createdAt   DateTime @default(now())
+
+  updatedAt   DateTime @updatedAt
+}
